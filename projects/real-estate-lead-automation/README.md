@@ -1,217 +1,119 @@
-# Real Estate Lead Automation System
+# Real Estate Lead Automation
 
-## Project Overview
+> A working demo that reads property enquiries, sorts them into a Google Sheet, and alerts the team on WhatsApp.
 
-An AI-powered lead management workflow built with n8n to help real estate businesses capture, organize, qualify, and prioritize incoming property enquiries.
+**Status:** working demo, tested with sample messages. It is not a client project, and I haven't measured any business results.
 
-The system receives enquiries through a form, stores the original information in Google Sheets, uses AI to extract structured lead details, updates the existing lead record, and sends a WhatsApp notification to the team.
+## See it in action
 
-## Business Problem
+<!-- In the GitHub editor, drag property-enquiry-demo.mp4 onto this line. GitHub uploads it and shows a player. -->
 
-Real estate teams often receive property enquiries containing incomplete or unstructured information.
+[Watch the one-minute demo](property-enquiry-demo.mp4)
 
-Manually reviewing and organizing these enquiries can lead to:
+A visitor fills in a short form. A few seconds later the enquiry is sorted into a row, and the team gets a message.
 
-- Delayed responses to potential clients.
-- Poor lead organization.
-- Difficulty identifying urgent enquiries.
-- Time-consuming administrative work.
-- Missed opportunities due to inefficient lead handling.
+**1. The form.** The person writes a normal message and leaves the other boxes empty.
 
-## Solution
+![Lead capture form](lead-form.png)
 
-This workflow automates the initial lead-processing process using n8n, an AI model, Google Sheets, and the WhatsApp Business Cloud API.
+**2. The Google Sheet.** The workflow adds a row, and the AI fills in what the person wants, the property type, the location, the budget and the timeline.
 
-When a prospect submits an enquiry:
+![Google Sheet row](google-sheets-leads.png)
 
-1. The form submission triggers the workflow.
-2. The original lead information is stored in Google Sheets.
-3. An AI model analyzes the enquiry and extracts relevant information.
-4. A structured output parser defines the expected JSON format.
-5. Google Sheets updates the existing record using the lead's phone number.
-6. WhatsApp sends a notification containing the processed lead information to the team.
+**3. The WhatsApp alert.** The team gets the details and a priority.
 
-## Workflow Architecture
-### Complete Workflow
+![WhatsApp notification](whatsapp-notification.png)
 
-![Real Estate Lead Automation Workflow](workflow-overview.png)
+## The problem
 
-**Form Submission → Google Sheets (Append Row) → AI Lead Analysis → Google Sheets (Update Row) → WhatsApp Notification**
+Property enquiries often arrive as free-text messages. Someone has to read each one, work out whether the person is a tenant, landlord, buyer or seller, see what they are after, and decide which to answer first. When enquiries pile up, that first read takes time.
 
-### 1. Lead Capture
+This workflow does that first read automatically. **A person still writes every reply.** The workflow only sorts and flags.
 
-A form submission webhook receives the prospect's information, including:
+## How it works
 
-- Name
-- Phone number
-- Original enquiry message
-- Submission date
+![Workflow overview](workflow-overview.png)
 
-The original information is saved in Google Sheets before AI processing begins.
+1. **Someone submits the form.** It asks for a name, a phone number and a message. Property type, location, budget and timeline are optional.
+2. **The enquiry is saved to a Google Sheet** straight away, so nothing is lost if a later step fails.
+3. **An AI model reads the message.** It works out the intent (tenant, landlord, buyer or seller) and picks out the property type, location, budget and timeline.
+4. **The same row is updated** with those details, mixed with anything the person typed into the form.
+5. **The team gets a WhatsApp message** with the lead's details and a priority.
 
-### 2. AI-Powered Lead Analysis
+## One example, start to finish
 
-An AI model analyzes the incoming enquiry using a custom instruction prompt.
+This is a sample message I wrote for testing, not a real customer.
 
-It extracts six structured fields:
+> "Hello, I need a 2-bedroom flat in Warrington. My budget is £900 per month and I'd like to move in towards the end of January."
 
-| Field | Description |
+| What the AI found | Result |
 |---|---|
-| `lead_intent` | Buyer, Seller, Tenant, Landlord, or Unknown |
-| `urgency` | High, Medium, Low, or Unknown |
-| `property_type` | Type of property mentioned |
-| `location` | Preferred property location |
-| `budget` | Stated budget or price range |
-| `timeline` | Immediate, 1-3 Months, 3-6 Months, Just Browsing, or Unknown |
-
-The AI prompt instructs the model not to invent missing information and to return Unknown when information cannot be confidently determined.
-
-### 3. Structured Output Parsing
-
-The workflow uses an Output Parser configured with a JSON Example schema.
-
-All six properties are required, helping the AI analysis stage return information in a consistent structure.
-
-### 4. Google Sheets Lead Management
-
-The workflow updates the existing lead record instead of creating a duplicate processed record.
-
-- Spreadsheet: Real Estate Lead Form
-- Worksheet: Sheet1
-- Operation: Update Row
-- Matching column: Phone
-
-The workflow combines the original form information with the AI-extracted fields.
-
-It updates property type, location, budget, timeline, priority, and other lead details while preserving the original enquiry.
-
-The lead status is set to New.
-
-### 5. WhatsApp Team Notification
-
-After the Google Sheets update, the workflow sends a text notification through the WhatsApp Business Cloud API.
-
-The notification includes:
-
-- Lead name
-- Property type
-- Preferred location
-- Budget
-- Priority
-- Original enquiry message
-- Lead phone number
-
-Missing budget or priority values are displayed as Not provided rather than being left blank.
-
-## Technologies Used
-
-- **n8n:** Workflow automation and orchestration.
-- **AI Chat Model:** Natural-language lead analysis and information extraction.
-- **Structured Output Parser:** Defines the expected JSON structure.
-- **Google Sheets:** Lead storage and record management.
-- **WhatsApp Business Cloud API:** Team notifications.
-- **Webhook Form:** Lead submission trigger.
-
-## Sample Test Case
-
-The workflow was tested using a sample property enquiry.
-
-### Original Enquiry
-
-"I want a land in Aba, with the budget of 7 million and I need feedback soon."
-
-### AI-Extracted Output
-
-| Field | Extracted Value |
-|---|---|
-| Lead Intent | Buyer |
-| Urgency | High |
-| Property Type | Land |
-| Location | Aba |
-| Budget | 7,000,000 |
-| Timeline | Immediate |
-
-### Test Observation
-
-The workflow successfully identified the buyer's intent, property type, location, urgency, and timeline.
-
-The budget was extracted but retained the spelling error from the original message. This highlights an opportunity to improve budget normalization and data validation.
-
-
-### Second Test: Defined Purchase Timeline
-
-**Sample enquiry:**
-
-"I want to buy a 3-bedroom house in Lagos next month. My budget is 25 million."
-
-**AI-extracted output:**
-
-| Field | Extracted Value |
-|---|---|
-| Lead Intent | Buyer |
-| Urgency | Medium |
-| Property Type | House |
-| Location | Lagos |
-| Budget | 25,000,000 |
+| Intent | Tenant |
+| Property type | Flat |
+| Location | Warrington |
+| Budget | £900 per month |
 | Timeline | 1-3 Months |
+| Priority | Medium |
 
-**Test Result:** All six fields matched the expected output.
+If the person leaves something out, the workflow says "Not provided". It does not guess.
 
-*Note: This is sample test data, not a real customer enquiry.*
+## Design choices, and why
 
+- **Priority follows the timeline.** The AI reads the timeline, and a fixed rule turns it into a priority: Immediate is High, 1-3 Months is Medium, 3-6 Months or Just Browsing is Low, and anything unclear is left unset. A message asking for a callback or quick feedback is always High. This is a default. What counts as urgent is the client's decision, so I would agree it with them first.
+- **The AI is set to temperature 0.** That makes it answer the same way every time for the same message. At the default setting, the same message sometimes got a different priority.
+- **The form can fill gaps the message leaves.** If someone types a location into the form but leaves it out of the message, the form value is used. For the budget, the AI's reading of the message is used first, and the form value fills in if the AI found nothing.
+- **Each enquiry has its own ID.** Every row stores the form's submission timestamp, and the update step finds the row by that ID.
+- **The AI is told not to guess.** If the message doesn't say whether someone is renting or buying, the intent stays "Unknown".
 
-## Workflow Evidence
+## What I tested
 
-### Lead Capture Form
+Everything used sample messages with made-up names and numbers. Where I ran a message more than once, the runs gave the same result.
 
+| Test | Result |
+|---|---|
+| Rental enquiry with a monthly budget and a January move-in | Tenant, Flat, Warrington, £900 per month, 1-3 Months, Medium |
+| Urgent enquiry, "please call me today", no budget | High, Immediate, budget shown as Not provided |
+| Budget with no period ("900 pounds") | Kept as written, with no "per month" added |
+| Vague message ("looking for something nice") | Every field Unknown, shown as Not provided |
+| Buyer message with no budget | Buyer, House, budget Not provided |
+| Landlord message ("rent it out") | Landlord |
+| Seller message ("sell my house") | Seller |
+| Form location filled in, message names no place | The form value was used |
+| Form location empty, message names the place | The AI value was used |
+| Same phone number submitted twice, different messages | Two separate, complete rows |
 
-![Real estate lead capture form](lead-form.png)
+## Problems I found along the way
 
-### Google Sheets Lead Records
+Testing turned up real problems, and fixing them changed the design:
 
-![AI processed real estate leads](google-sheets-leads.png)
+- **The priority changed between runs** on the same message. Temperature 0, plus deriving priority from the timeline, fixed it.
+- **The AI guessed Buyer or Tenant** when the message didn't say. The prompt now returns Unknown unless the message gives a clear sign.
+- **"Per month" disappeared from a budget** in one run. The prompt now keeps the currency and period exactly as written.
+- **Phone numbers lost their leading zero.** The form field and the sheet column are now text.
+- **A second enquiry overwrote the first** when two came from the same phone number. Matching rows by a unique ID instead of the phone number fixed it.
 
-### WhatsApp Team Notification
+## What it can't do yet
 
-![WhatsApp team notification](whatsapp-notification.png)
+- It is a demo. It was tested on a small set of sample messages, not real customer data or a large volume.
+- The WhatsApp messages were sent through the WhatsApp Business Cloud test environment. A real client would need their own WhatsApp Business setup.
+- The AI can misread unusual wording. It is a first pass, and a person should check anything that matters.
+- If the form and the message disagree, the form value wins for property type and location. A typo in the form beats a correct message.
+- On my laptop a run took anywhere from about 20 seconds to a little over a minute. That is not a performance claim.
+- There is no error handling or automatic retry yet.
 
-The notification demonstrates how processed lead information is delivered to the team through WhatsApp.
+## Built with
 
-## Business Benefits
+- **n8n** for the workflow
+- **An AI chat model (Groq) with a structured output parser,** so the answer always comes back in the same format
+- **Google Sheets** for storing the leads
+- **WhatsApp Business Cloud API** for the team alerts
+- **n8n Form Trigger** for the enquiry form
 
-- Reduces manual lead-processing work.
-- Organizes incoming property enquiries.
-- Extracts useful information from natural-language messages.
-- Helps teams identify lead urgency.
-- Keeps original enquiry information available.
-- Improves internal communication through WhatsApp notifications.
+## A note on data
 
-## Project Status
+This repository describes how the workflow is built. API keys, access tokens, real phone numbers and real lead data are never included. Every name, number and message shown here is sample data.
 
-**Working demonstration — tested with sample property enquiries.**
+---
 
-The workflow has been tested using Google Sheets and the WhatsApp Business Cloud API test environment. It is a demonstration project and is not presented as a live client deployment.
-
-## Current Limitations
-
-- This project is a demonstration, not a live client deployment.
-- WhatsApp notifications were tested using the WhatsApp Business Cloud test environment.
-- The workflow has been tested with sample enquiries, not a large volume of real customer data.
-- Production use would require the client's WhatsApp Business credentials and proper setup.
-- Error handling and automatic retries can be improved before production deployment.
-  
-## Future Improvements
-
-- Improve consistency between urgency and timeline classifications.
-- Add automated lead follow-ups.
-- Introduce priority-based routing.
-- Add workflow error handling and execution monitoring.
-- Integrate with real estate CRM platforms.
-- Build lead performance reports and dashboards.
-- Configure production WhatsApp credentials and deployment.
-
-## Security Notice
-
-This repository documents the project implementation.
-
-API credentials, access tokens, private phone numbers, personal lead information, and other sensitive workflow data must never be published in this repository.
+**Built by Uche Xavier**
+AI Automation & Workflow Engineering
