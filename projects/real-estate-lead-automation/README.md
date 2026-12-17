@@ -34,7 +34,7 @@ This workflow does that first read automatically. **A person still writes every 
 
 ![Workflow overview](workflow-overview.png)
 
-1. **Someone submits the form.** It asks for a name, a phone number and a message. Property type, location, budget and timeline are optional.
+1. **Someone submits the form.** It asks for a name, a phone number and a message. Property type, location and budget are optional.
 2. **The enquiry is saved to a Google Sheet** straight away, so nothing is lost if a later step fails.
 3. **An AI model reads the message.** It works out the intent (tenant, landlord, buyer or seller) and picks out the property type, location, budget and timeline.
 4. **The same row is updated** with those details, mixed with anything the person typed into the form.
