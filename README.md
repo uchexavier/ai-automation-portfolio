@@ -1,19 +1,56 @@
 # Uche Xavier
 ### AI Automation & Workflow Engineer
 
-I design and build automation systems that help businesses streamline operations, connect applications, and reduce repetitive manual work.
+I build automation workflows that take repetitive work off a small team: sorting enquiries, sending reminders, keeping records tidy. I work mostly in n8n, with Google Sheets, AI models and messaging tools such as WhatsApp and email.
 
-My focus is on practical workflow automation, AI-powered information processing, application integrations, and business process improvement.
+Everything here is a **working demo, built and tested with sample data**. None of it is a live client deployment, and I haven't measured business results. Each project's README says what it does, what I tested and what it can't do yet.
 
 ---
 
-## About Me
+## Featured Projects
 
-I'm developing my skills in AI automation and workflow engineering by designing, building, testing, and documenting practical automation systems.
+### 1. Real Estate Lead Automation
 
-I work with tools such as n8n, Make.com, Google Sheets, and AI models to turn repetitive business processes into structured workflows.
+**Tools:** n8n, an AI model (Groq), Google Sheets, WhatsApp Business Cloud API
 
-I believe good automation should solve a real problem, be reliable, and make business operations easier to manage.
+A visitor fills in a short form. The workflow saves the enquiry to a Google Sheet, and an AI model works out whether the person is a tenant, landlord, buyer or seller and picks out the property type, location, budget and timeline. The team then gets a WhatsApp alert with the details and a priority.
+
+**Worth a look**
+- Priority follows a simple rule based on the timeline, so in my tests the same message got the same priority every time.
+- Two enquiries from the same phone number each get their own row, with no overwriting.
+- Anything a person leaves out shows as "Not provided" instead of a guess.
+
+[Read the project and watch the demo →](projects/real-estate-lead-automation/)
+
+### 2. Tailoring Order Delivery Reminder
+
+**Tools:** n8n, Google Sheets, Resend email API
+
+Two workflows for a tailoring business. One takes new orders from a web form and saves them to a Google Sheet. The other runs every morning, finds orders close to their delivery date, and emails both the client and the tailor. Each order is reminded once, and again only if its delivery date changes.
+
+I posted the first version publicly, got feedback about duplicate reminders, and rebuilt the logic to fix it. The README explains what changed.
+
+[Read the project →](projects/tailoring-order-reminder/)
+
+### 3. Order Classification and High-Value Alert
+
+**Tools:** n8n, JavaScript, Google Sheets, Gmail
+
+Orders arrive through a webhook, and a short script cleans amounts such as "75k" into numbers. Orders above ₦50,000 are saved to their own sheet and trigger an email to the owner. Smaller orders are saved without an alert.
+
+[Read the project →](projects/automated-order-reminder/)
+
+---
+
+## More Workflows
+
+Smaller workflows I've finished, and one still in progress.
+
+- **Dollar Exchange Rate Monitor:** checks exchange rates, stores the previous threshold state in Google Sheets, and sends an email alert only when a defined threshold is crossed.
+- **Inbox-to-Sheet Duplicate Checker:** checks an inbox every Monday for a CSV of customers, compares it with a Google Sheet by phone number, and adds only the new people. A practice project, tested with fake data. [Read the project →](projects/inbox-csv-duplicate-checker/)
+- **Car Rental Messenger Automation (in progress):** an AI assistant that replies to customer Facebook messages about prices, available cars and common questions. The logic is built and tested, and it isn't live yet because it is waiting on Facebook's developer verification.
+
+---
 
 ## Technical Skills & Tools
 
@@ -26,69 +63,33 @@ I believe good automation should solve a real problem, be reliable, and make bus
 | Workflow Development | Webhooks, JavaScript, JSON |
 | Documentation & Version Control | Git, GitHub, Markdown |
 
-## Featured Projects
+## About Me
 
-### 1. Real Estate Lead Automation System
-
-**Tools:** n8n, AI Model, Google Sheets, WhatsApp Business Cloud API, Webhooks
-
-An AI-powered lead management workflow that captures property enquiries, extracts structured information, updates lead records, and notifies the real estate team through WhatsApp.
-
-**Key Features**
-- Automated property enquiry capture.
-- AI-powered lead information extraction.
-- Lead intent and urgency classification.
-- Structured lead records in Google Sheets.
-- WhatsApp team notifications.
-
-[View Project →](projects/real-estate-lead-automation/)
-
-### 2. Automated Order Reminder System
-
-**Tools:** n8n, Google Sheets, Gmail, Webhooks, JavaScript
-
-An order-processing workflow that categorizes incoming orders based on their monetary value and sends email alerts for high-value orders.
-
-**Key Features**
-- Automated order capture.
-- Amount normalization using JavaScript.
-- Conditional order classification.
-- Separate Google Sheets records for high-value and regular orders.
-- Email alerts for orders above ₦50,000.
-
-[View Project →](https://github.com/uchexavier/ai-automation-portfolio/tree/main/projects/automated-order-reminder)
-
-## Additional Automation Experiments
-
-Other workflows and experiments I have worked on include:
-
-- **Dollar Exchange Rate Monitor:** Tracks exchange rates, stores previous threshold states in Google Sheets, and sends email alerts when a defined threshold is crossed.
-- **Car Rental Messenger Automation:** A customer enquiry and automated response workflow explored with Make.com and n8n.
-- **Inbox-to-CSV Duplicate Checker:** An experimental workflow for organizing email information and identifying duplicate records.
-
-These projects and experiments are part of my ongoing development in workflow automation.
+I'm building my skills in AI automation by designing, testing and documenting practical workflows. I care about automation that solves a real problem, behaves the same way every time, and is easy for a business to understand and manage.
 
 ## Certifications & Learning
 
-- Make Basics Badge
-- Make Foundation Badge
+These are all completed, and they can be verified on my [LinkedIn profile](https://www.linkedin.com/in/uchenna-francis-xavier-boniface/).
 
-I continue to develop my understanding of workflow design, integrations, APIs, AI-powered automation, and software systems.
+**OpenAI Academy**
+- Applied AI Foundations (Dec 2026, valid to Jun 2027)
+- AI Foundations (Dec 2026, valid to Jun 2027)
 
-## Current Learning Focus
+**n8n Academy**
+- n8n101 - Essentials: Your First Workflows (Dec 2026)
+- n8n Quickstart (Nov 2026)
 
-- Advanced n8n workflow development.
-- API integrations and authentication.
-- JavaScript for automation.
-- AI-powered workflow systems.
-- Error handling and workflow monitoring.
-- Business process automation.
+**Claude Academy (Anthropic)**
+- Claude 101 (Nov 2026)
+- AI Fluency: Framework and Foundations (Nov 2026)
+- AI Capabilities and Limitations (Nov 2026)
+- Building Effective Human-Agent Teams, beta (Nov 2026)
 
-## Portfolio Goal
+**Make Academy**
+- Make Foundation (Aug 2026)
+- Make Basics (Sep 2026)
 
-My goal is to build reliable automation systems that solve practical business problems, improve operational efficiency, and create measurable value.
-
-I'm continuously building, testing, learning, and documenting my work.
+**Currently learning:** more courses on Claude Academy, OpenAI Academy and n8n Academy, plus advanced n8n workflows, API integrations and authentication, JavaScript for automation, and error handling and monitoring. I'm taking it one course at a time.
 
 ---
 
