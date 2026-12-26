@@ -1,23 +1,23 @@
 # Dollar Rate Monitor
 
-> A small workflow that checks the dollar-to-naira rate every Monday morning and emails the business owner when the rate is above a set level.
+> A small workflow that checks the dollar-to-naira rate every Monday morning and emails the business owner when the rate newly goes above a set level.
 
 **Status:** working demo, tested with a few runs. It is not a client project.
 
 ## What it does
 
-Some businesses price things in dollars, so the exchange rate matters to them. This workflow checks it for them. Every Monday at 8 AM it fetches the current US dollar to Nigerian naira rate. If the rate is above **1200**, it emails the owner the latest figure. If it isn't, it stays quiet.
+Some businesses price things in dollars, so the exchange rate matters to them. This workflow checks it for them. Every Monday at 8 AM it fetches the current US dollar to Nigerian naira rate. It emails the owner only when the rate is above **1200** and was not above it at the last check. While the rate stays high, it stays quiet.
 
-It also keeps a simple record in a Google Sheet: a cell that says `TRUE` when the latest check was above the threshold and `FALSE` when it wasn't.
+It remembers the last result in a Google Sheet: `TRUE` when the latest check was above the threshold and `FALSE` when it wasn't.
 
 ![Workflow overview](workflow-overview.png)
 
 1. **Schedule Trigger** starts the workflow every Monday at 8 AM.
 2. **Get current rate** calls a free exchange-rate API (`open.er-api.com`) and reads the naira rate.
 3. **Get row(s) in sheet** reads the stored state from a small Google Sheet.
-4. **An IF node** asks one question: is the rate greater than 1200?
-5. **If yes,** a Gmail node emails the owner the latest rate, and the sheet's state is set to `TRUE`.
-6. **If no,** nothing is sent, and the sheet's state is set to `FALSE`.
+4. **An IF node** checks two things: is the rate greater than 1200 now, **and** was the stored value `FALSE` at the last check?
+5. **If both are true,** a Gmail node emails the owner the latest rate, and the sheet's value is set to `TRUE`.
+6. **Otherwise,** nothing is sent, and the sheet records whether the rate is currently above 1200.
 
 ![The state cell in Google Sheets](sheet-state.png)
 
@@ -25,15 +25,16 @@ It also keeps a simple record in a Google Sheet: a cell that says `TRUE` when th
 
 ## How I tested it
 
-The rate was about NGN 1387 on the day, so I moved the threshold to test both sides. Everything ran by hand.
+The rate was above 1200 on the day. I ran the workflow by hand twice.
 
-| Run | Threshold | Result |
+| Run | Stored value before | Result |
 |---|---|---|
-| 1 | 1500 (above the current rate) | No email, state set to `FALSE` |
-| 2 | 1200 | Email received, state set to `TRUE` |
-| 3 | 1200, nothing changed | Email received again, state stayed `TRUE` |
+| 1 | `FALSE` | Email received, value set to `TRUE` |
+| 2 | `TRUE`, nothing else changed | No email, value stayed `TRUE` |
 
-Run 3 is deliberate behaviour. The business wants a reminder whenever the rate is above 1200, so a rate that stays high keeps triggering an email each Monday.
+## What changed
+
+The first version emailed every Monday while the rate stayed above 1200, because the IF node never read the stored value. I added a second condition that reads it, and changed the other branch so a rate that stays high keeps the value at `TRUE`.
 
 ## How the alert got built
 
@@ -46,7 +47,7 @@ Getting the notification working took three tries:
 ## What it can't do yet
 
 - **It only checks once a week.** A rate that rises and falls between two Mondays would never be noticed.
-- **It reminds every time the rate is above 1200.** The stored `TRUE` or `FALSE` is a record of the last check. It does not stop repeat emails. A version that alerts only when the rate first crosses the line would need one more check against that stored value.
+- **I haven't tested a rate falling below 1200 and rising again** with the new logic.
 - **The threshold is typed into the workflow.** Changing it means editing the IF node, and it could live in the sheet instead.
 - **The email goes to my own address in the demo.** A real owner would need their own address, or WhatsApp or Telegram once I have access.
 - **There is no error handling.** If the API is down on a Monday, nothing alerts me.
